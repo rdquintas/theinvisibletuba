@@ -26,7 +26,7 @@ Não há testes nem linter. O SCSS em `src/assets/scss/` não é compilado por n
 ### src/ → dist/
 - As fontes estão todas em `src/`; o site gerado vai para `dist/` (a pasta publicada, no `.gitignore`). `dist/` é apagada e refeita em cada build — **nunca editar**.
 - `src/templates/` — templates Nunjucks. O resto de `src/` (assets, docs, landing, forms, checkout, config, robots.txt, ...) é copiado tal e qual para `dist/` (tarefa `static`), exceto o `STATIC_EXCLUDE` do build.js (`templates`, `assets/scss`, `landing/concert/_sources`).
-- Nos ficheiros estáticos de texto (`.html`, `.txt`, `.xml` — landing pages, newsletter, docs, robots.txt) o `{{ links.xxx }}` é trocado pelo link do `site.yaml` ao copiar (erro se o link não existir); não passam pelo Nunjucks.
+- Nos ficheiros estáticos de texto (`.html`, `.txt`, `.xml` — landing pages, newsletter, docs, robots.txt) o `{{ links.xxx }}` é trocado pelo link do `site.yaml` e o `{{ email }}` pelo `email` do `site.yaml` ao copiar (erro se não existirem); não passam pelo Nunjucks.
 
 ### Templates e línguas
 - Cada template tem as duas línguas no mesmo ficheiro: `{{#lang pt}}Texto{{/lang}}{{#lang en}}Text{{/lang}}` (convertido para `{% if lang == "pt" %}` antes do Nunjucks, também nos parciais). Os blocos não podem estar uns dentro dos outros nem dentro de `{{ }}`/`{% %}` — aí usa-se a variável `lang` (`{{ "Home" if lang == "en" else "Início" }}`).

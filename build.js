@@ -546,16 +546,21 @@ function staticRel(file) {
   return rel;
 }
 
-// Ficheiros estáticos de texto onde "{{ links.xxx }}" é trocado pelo link do site.yaml ao copiar
+// Ficheiros estáticos de texto onde "{{ links.xxx }}" e "{{ email }}" são trocados pelo valor do site.yaml ao copiar
 // (landing pages, newsletter, docs, robots.txt: não passam pelo Nunjucks, só por esta troca)
 const STATIC_LINKS_EXT = /\.(html?|txt|xml)$/i;
-const STATIC_LINKS_RE = /\{\{\s*links\.([A-Za-z0-9_]+)\s*\}\}/g;
+const STATIC_LINKS_RE = /\{\{\s*(?:links\.([A-Za-z0-9_]+)|(email))\s*\}\}/g;
 
-// troca "{{ links.xxx }}" pelos links do site.yaml (erro se o link não existir)
+// troca "{{ links.xxx }}" pelos links do site.yaml e "{{ email }}" pelo email (erro se não existirem)
 function replaceLinks(text, rel) {
   if (text.search(STATIC_LINKS_RE) < 0) return text; // (search: o .test de um regex /g guarda o lastIndex)
-  const links = readYaml(`${DATA_DIR}/site.yaml`).links || {};
-  return text.replace(STATIC_LINKS_RE, (m, key) => {
+  const site = readYaml(`${DATA_DIR}/site.yaml`);
+  const links = site.links || {};
+  return text.replace(STATIC_LINKS_RE, (m, key, campo) => {
+    if (campo) {
+      if (site[campo] == null) throw new Error(`${rel}: o campo "${campo}" não existe no site.yaml`);
+      return String(site[campo]);
+    }
     if (links[key] == null) throw new Error(`${rel}: o link "${key}" não existe em links no site.yaml`);
     return String(links[key]);
   });
